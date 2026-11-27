@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AccessibleDocWriter</RootNamespace>
+    <AssemblyName>AccessibleDocWriter</AssemblyName>
+
+    <!-- Major.Minor.Build. Build +1 on every delivery; major and minor only on the operator's word. -->
+    <Version>1.1.0</Version>
+    <!-- The version carries no commit: a build from a clone and one from a zip give the same product version. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>AccessibleDocWriter</Product>
+    <Description>Writes short documents as docx and as PDF that meets PDF/UA and PDF/A.</Description>
+
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- One self-contained exe. WPF's native libraries are packed in and unpacked once by the
+         .NET host to %TEMP%\.net\AccessibleDocWriter\<hash>\. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- No debug information: symbols record the source paths, so the same source built in
+         another folder would give a different assembly. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="SdkVersion" Value="$(NETCoreSdkVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The logic lives in AccessibleDocWriter.Core (no WPF, no Windows); this project is the WPF front end. -->
+    <ProjectReference Include="..\AccessibleDocWriter.Core\AccessibleDocWriter.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="app_256.png" />
+    <None Remove="app_256.png" />
+  </ItemGroup>
+
+</Project>

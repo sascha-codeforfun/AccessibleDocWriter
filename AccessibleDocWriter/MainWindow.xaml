@@ -1,0 +1,293 @@
+<Window x:Class="AccessibleDocWriter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="clr-namespace:AccessibleDocWriter.Editor"
+        Style="{StaticResource Hue.Window}"
+        Title="Accessible Document Writer"
+        Width="1360" Height="900" MinWidth="900" MinHeight="560"
+        AllowDrop="True">
+    <Window.Resources>
+        <!-- An entry of the block-kind box: its icon and its word. -->
+        <DataTemplate x:Key="KindTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource Hue.Icon}" Data="{Binding Icon}" />
+                <TextBlock Text="{Binding Text}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- header     -->
+            <RowDefinition Height="Auto" />  <!-- toolbar    -->
+            <RowDefinition Height="Auto" />  <!-- format bar -->
+            <RowDefinition Height="*" />     <!-- body       -->
+            <RowDefinition Height="Auto" />  <!-- status     -->
+        </Grid.RowDefinitions>
+
+        <!-- Header block, collapsible to give the page more room. -->
+        <Border x:Name="HeaderBlock" Grid.Row="0" Style="{StaticResource Hue.Header}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel>
+                    <ContentControl Style="{StaticResource Hue.IconGlow}" Width="64" Height="64">
+                        <Image Source="/app_256.png" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </ContentControl>
+                    <StackPanel Margin="18,0,24,0" VerticalAlignment="Center">
+                        <TextBlock Text="Accessible Document Writer" Style="{StaticResource Text.Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="Writes short documents as docx and as PDF that meets PDF/UA and PDF/A."
+                                   Style="{StaticResource Text.Body}" Margin="0,4,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Centre: whether the document is ready to export. A click shows what is left to fix. -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ReadyButton" Style="{StaticResource Hue.Button.Ghost}" Padding="6,0" Click="OnReadyClick"
+                            ToolTip="Show what is left to fix" AutomationProperties.Name="Export readiness: show what is left to fix">
+                        <ContentControl x:Name="ReadyPill" Style="{StaticResource Hue.Pill.Ok}" MinWidth="130" Content="Ready to export" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="24,0,0,0">
+                    <Button x:Name="SettingsButton" Padding="10,6" Margin="0,0,20,0" VerticalAlignment="Center" Click="OnSettingsClick"
+                            ToolTip="Settings" AutomationProperties.Name="Settings">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.Settings}" />
+                    </Button>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionText" Style="{StaticResource Text.Version}" />
+                        <TextBlock x:Name="SdkText" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                        <TextBlock x:Name="RuntimeText" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Toolbar: the file actions. One primary button: Export PDF, the thing the app is for. -->
+        <Border Grid.Row="1" Background="{DynamicResource Brush.Chrome}" BorderBrush="{DynamicResource Brush.LineSoft}"
+                BorderThickness="0,0,0,1" Padding="16,8">
+            <DockPanel>
+                <Button x:Name="HeaderToggle" DockPanel.Dock="Right" Style="{StaticResource Hue.Button.Icon}" Click="OnToggleHeaderClick"
+                        ToolTip="Show or hide the header" AutomationProperties.Name="Show or hide the header">
+                    <Path x:Name="HeaderToggleIcon" Style="{StaticResource Hue.Icon}" Data="M4,10 L8,6 L12,10" />
+                </Button>
+                <!-- The gear again while the header is collapsed, so settings stay one click away. -->
+                <Button x:Name="ToolbarSettingsButton" DockPanel.Dock="Right" Style="{StaticResource Hue.Button.Icon}" Margin="0,0,6,0"
+                        Visibility="Collapsed" Click="OnSettingsClick" ToolTip="Settings" AutomationProperties.Name="Settings">
+                    <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.Settings}" />
+                </Button>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="NewButton" AutomationProperties.Name="New document" Click="OnNewClick" ToolTip="Start a new document (Ctrl+N, Alt+N)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.File}" />
+                            <TextBlock Text="New" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="OpenButton" AutomationProperties.Name="Open a document" Margin="10,0,0,0" Click="OnOpenClick" ToolTip="Open a .docx file (Ctrl+O, Alt+O)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.Folder}" />
+                            <TextBlock Text="Open" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SaveButton" Margin="10,0,0,0" Click="OnSaveClick" ToolTip="Save as .docx (Ctrl+S, Alt+S)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Save}" />
+                            <TextBlock Text="Save" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SaveAsButton" AutomationProperties.Name="Save as" Margin="10,0,0,0" Click="OnSaveAsClick" ToolTip="Save as .docx under a new name (Ctrl+Shift+S, Alt+A)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.SaveAs}" />
+                            <TextBlock Text="Save as" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ExportButton" AutomationProperties.Name="Export PDF" Style="{StaticResource Hue.Button.Primary}" Margin="22,0,0,0" Click="OnExportClick"
+                            ToolTip="Write the document as a PDF that is PDF/UA-1 and PDF/A-2a (Ctrl+E, Alt+E)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.Out}" />
+                            <TextBlock Text="Export PDF" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Format bar: what the block at the cursor is, and the few things text can be. -->
+        <Border Grid.Row="2" Background="{DynamicResource Brush.Chrome}" BorderBrush="{DynamicResource Brush.LineSoft}"
+                BorderThickness="0,0,0,1" Padding="16,6">
+            <StackPanel Orientation="Horizontal">
+                <ComboBox x:Name="KindBox" Width="190" SelectionChanged="OnKindChanged" ItemTemplate="{StaticResource KindTemplate}"
+                          ToolTip="What the block at the cursor is. Alt+1 to Alt+6 make it a heading, Alt+0 a paragraph."
+                          AutomationProperties.Name="Kind of block" />
+                <Button x:Name="BoldButton" AutomationProperties.Name="Strong" Margin="16,0,0,0" Click="OnBoldClick" ToolTip="Strong emphasis, shown bold (Ctrl+B, Alt+T)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Strong}" />
+                        <TextBlock Text="Strong" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ItalicButton" AutomationProperties.Name="Emphasis" Margin="8,0,0,0" Click="OnItalicClick" ToolTip="Emphasis, shown italic (Ctrl+I, Alt+M)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Emphasis}" />
+                        <TextBlock Text="Emphasis" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="LinkButton" AutomationProperties.Name="Link" Margin="16,0,0,0" Click="OnLinkClick" ToolTip="Make the selected text a link, or edit the link at the cursor (Ctrl+K, Alt+L)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource Icon.Globe}" />
+                        <TextBlock Text="Link" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="LanguageButton" AutomationProperties.Name="Language of the selected text" Margin="8,0,0,0" Click="OnLanguageClick"
+                        ToolTip="Mark the selected text as another language, or edit the mark at the cursor (Ctrl+L, Alt+G)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Language}" />
+                        <TextBlock Text="Language" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="FootnoteButton" AutomationProperties.Name="Footnote" Margin="8,0,0,0" Click="OnFootnoteClick"
+                        ToolTip="Add a footnote at the cursor, or edit the footnote whose number the cursor stands at (Ctrl+Shift+F, Alt+F)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Footnote}" />
+                        <TextBlock Text="Footnote" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="PictureButton" AutomationProperties.Name="Picture" Margin="16,0,0,0" Click="OnPictureClick"
+                        ToolTip="Insert a picture, or edit the picture at the cursor (Ctrl+Shift+P, Alt+P)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Picture}" />
+                        <TextBlock x:Name="PictureButtonText" Text="Picture" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TableButton" AutomationProperties.Name="Table" Margin="8,0,0,0" Click="OnTableClick"
+                        ToolTip="Insert a table, or edit the table the cursor is in: caption, columns, rows (Ctrl+Shift+T, Alt+B)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.Table}" />
+                        <TextBlock x:Name="TableButtonText" Text="Table" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="OutdentButton" AutomationProperties.Name="List level up" Margin="16,0,0,0" Click="OnOutdentClick" ToolTip="Move the list item one level up (Shift+Tab, Alt+U)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.LevelUp}" />
+                        <TextBlock Text="Level up" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="IndentButton" AutomationProperties.Name="List level down" Margin="8,0,0,0" Click="OnIndentClick" ToolTip="Move the list item one level down (Tab, Alt+D)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Hue.Icon}" Data="{StaticResource AppIcon.LevelDown}" />
+                        <TextBlock Text="Level down" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Body: the page on the left, the document's properties, styles and checks on the right. -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="320" />
+                <ColumnDefinition Width="420" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer x:Name="PageScroll" Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <Border x:Name="PageFrame" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <Grid>
+                        <!-- The page. Its colours are paper's, not the theme's: see Editor/Paper.cs. -->
+                        <RichTextBox x:Name="TextEditor" BorderThickness="0" AcceptsReturn="True" AcceptsTab="False" AllowDrop="False"
+                                     IsInactiveSelectionHighlightEnabled="True" SpellCheck.IsEnabled="True"
+                                     VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Document text" />
+                        <!-- Where the PDF's pages begin, drawn over the page; never in the way of the mouse. -->
+                        <editor:SilentCanvas x:Name="PageMarks" IsHitTestVisible="False" ClipToBounds="True" />
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+
+            <!-- Finding words on the page (Ctrl+F): lies over the page's top right corner while it is open. -->
+            <Border x:Name="FindBar" Grid.Column="0" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,30,0"
+                    Padding="10,8" CornerRadius="6" BorderThickness="1"
+                    Background="{DynamicResource Brush.Raised}" BorderBrush="{DynamicResource Brush.Line}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="FindBox" Width="220" VerticalAlignment="Center" TextChanged="OnFindTextChanged" PreviewKeyDown="OnFindKeyDown"
+                             AutomationProperties.Name="Find in the text" ToolTip="Find in the text. Enter: next match, Shift+Enter: previous, Esc: close" />
+                    <TextBlock x:Name="FindCount" MinWidth="86" MaxWidth="320" TextTrimming="CharacterEllipsis" Margin="10,0,8,0" VerticalAlignment="Center" Style="{StaticResource Text.Caption}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="FindOpenButton" Content="Open" Visibility="Collapsed" Click="OnFindOpenClick"
+                            ToolTip="Open the dialog this text is in" />
+                    <Button Content="Previous" Margin="6,0,0,0" Click="OnFindPreviousClick" ToolTip="Previous match (Shift+F3)" />
+                    <Button Content="Next" Margin="6,0,0,0" Click="OnFindNextClick" ToolTip="Next match (F3)" />
+                    <CheckBox x:Name="FindHidden" Content="Hidden texts" Margin="12,0,0,0" VerticalAlignment="Center"
+                              Checked="OnFindHiddenChanged" Unchecked="OnFindHiddenChanged"
+                              ToolTip="Also look in footnotes, alternative texts, link descriptions and the document's title, description and keywords" />
+                    <Button Content="Close" Margin="6,0,0,0" Click="OnFindCloseClick" ToolTip="Close (Esc)" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource Brush.Chrome}" BorderBrush="{DynamicResource Brush.LineSoft}" BorderThickness="1,0,0,0">
+                <TabControl x:Name="SideTabs" Margin="0,6,0,0">
+                    <TabItem Header="Document">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="DocumentPanel" Margin="20,8,20,24" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="Styles">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="StylesPanel" Margin="20,8,20,24" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem x:Name="OutlineTab" Header="Outline">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="20,8,20,24">
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,10"
+                                           Text="The document's headings. They are the bookmarks of the exported PDF. Click one to go to it; from the text, Alt+Down and Alt+Up go to the next and the previous heading." />
+                                <TextBlock x:Name="OutlineEmpty" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Visibility="Collapsed"
+                                           Text="No headings yet. Alt+1 to Alt+6 make the block at the cursor a heading." />
+                                <StackPanel x:Name="OutlineList" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem x:Name="CheckTab" Header="Check">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="20,8,20,24">
+                                <TextBlock x:Name="CheckSummary" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,8" />
+                                <StackPanel x:Name="IssueList" />
+                                <TextBlock Text="SPELLING" Style="{StaticResource Text.Section}" Margin="0,24,0,6" />
+                                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                           Text="Looks through the text on the page and through what is not on it: footnotes, alternative texts, link descriptions, and the document's title, description and keywords. It is advice: it never stops an export." />
+                                <Button x:Name="SpellButton" Content="Check spelling" HorizontalAlignment="Left" Margin="0,10,0,10" Click="OnSpellClick"
+                                        ToolTip="List the words Windows' spell checking does not know, with a click to each" />
+                                <TextBlock x:Name="SpellSummary" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" />
+                                <StackPanel x:Name="SpellList" />
+                                <TextBlock x:Name="ImportHeading" Text="LAST FILE OPENED FROM ELSEWHERE" Style="{StaticResource Text.Section}"
+                                           Margin="0,24,0,6" Visibility="Collapsed" />
+                                <TextBlock x:Name="ImportText" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Visibility="Collapsed" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="4" Style="{StaticResource Hue.StatusBar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="PagesText" VerticalAlignment="Center" MinWidth="64" TextAlignment="Right" Margin="0,0,24,0"
+                               ToolTip="How many pages the PDF will have" />
+                    <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Slider x:Name="ZoomSlider" Width="140" Minimum="50" Maximum="200" Value="100" SmallChange="10" LargeChange="25"
+                            VerticalAlignment="Center" ValueChanged="OnZoomChanged" AutomationProperties.Name="Zoom of the page in percent" />
+                    <TextBlock x:Name="ZoomText" Text="100 %" Width="52" TextAlignment="Right" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <ContentControl x:Name="StatusDot" Style="{StaticResource Hue.Marker}" Foreground="{DynamicResource Brush.Ok}" />
+                    <TextBlock x:Name="StatusText" Text="Ready" Margin="9,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <!-- What changes on screen without the cursor being there is said here for a screen reader: seen by nobody, heard when it changes. -->
+                    <TextBlock x:Name="Announcer" Width="1" Height="1" Opacity="0" IsHitTestVisible="False" Focusable="False"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

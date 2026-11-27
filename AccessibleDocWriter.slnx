@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AccessibleDocWriter.Core\AccessibleDocWriter.Core.csproj" />
+  <Project Path="AccessibleDocWriter\AccessibleDocWriter.csproj" />
+  <Project Path="AccessibleDocWriter.Tests\AccessibleDocWriter.Tests.csproj" />
+</Solution>

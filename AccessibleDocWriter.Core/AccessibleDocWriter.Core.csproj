@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The app's logic: document model, style sheet, checks, .docx reading and writing, layout and
+       the tagged PDF writer. No WPF and no Windows-only APIs, so it builds and is tested on any OS. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AccessibleDocWriter.Core</RootNamespace>
+    <AssemblyName>AccessibleDocWriter.Core</AssemblyName>
+    <Version>1.1.0</Version>
+    <!-- The version carries no commit: a build from a clone and one from a zip give the same product version. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- No debug information: symbols record the source paths, so the same source built in
+         another folder would give a different assembly. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same implicit usings the WPF app has: WPF removes System.IO. -->
+    <Using Remove="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AccessibleDocWriter" />
+    <InternalsVisibleTo Include="AccessibleDocWriter.Tests" />
+  </ItemGroup>
+
+</Project>
